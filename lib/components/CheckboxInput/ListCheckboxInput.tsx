@@ -26,46 +26,38 @@ const CheckboxSizes = {
 
 const CheckboxVariants = {
     solid: {
-        label: 'border-transparent bg-primary/90 text-white hover:bg-primary-700 dark:bg-primary-dark dark:hover:bg-primary-dark-700',
-        checked: 'bg-primary-700 hover:bg-primary-700 dark:bg-primary-dark-700',
-        checkbox: '',
-        checkedCheckbox: 'border-white bg-primary dark:bg-primary',
+        label: 'border-transparent bg-transparent hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800',
+        checked: 'bg-primary/30 text-primary-700 hover:bg-primary/30 dark:bg-primary/30 dark:text-white dark:hover:bg-primary/30',
+        checkbox: 'border-gray-300 dark:border-gray-600',
+        checkedCheckbox: 'border-primary bg-primary dark:border-primary dark:bg-primary',
     },
     subtle: {
-        label: 'border-slate-200 border-none bg-secondary/30 hover:bg-primary/30 hover:text-primary-700 dark:text-white dark:bg-primary-dark/50 hover:dark:text-primary-30',
-        checked: 'bg-primary/30 text-primary-700 border-primary/30 dark:border-none hover:bg-primary-700/15 dark:bg-primary/30 dark:text-white hover:dark:text-white dark:hover:bg-primary-dark/50',
-        checkbox: 'dark:bg-primary dark:border-none',
-        checkedCheckbox: 'border-primary-700 bg-primary-700 dark:bg-primary',
+        label: 'border-transparent bg-transparent hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800',
+        checked: 'bg-primary/30 text-primary-700 hover:bg-primary/30 dark:bg-primary/30 dark:text-white dark:hover:bg-primary/30',
+        checkbox: 'border-gray-300 dark:border-gray-600',
+        checkedCheckbox: 'border-primary-700 bg-primary-700 dark:border-primary dark:bg-primary',
     },
     outline: {
-        label: 'border-secondary-700 bg-transparent hover:bg-primary/30 hover:text-primary-700 dark:hover:text-white hover:border-primary-700 dark:text-white dark:border-secondary-dark dark:hover:bg-primary-dark/20',
-        checked: 'border-primary bg-primary/30 text-primary-700 dark:border-primary-700 dark:bg-primary-dark/20',
-        checkbox: 'dark:border-secondary-dark',
-        checkedCheckbox: 'border-primary bg-primary-700 dark:border-primary-700 dark:border-primary dark:bg-primary',
+        label: 'border-secondary-700 bg-transparent hover:bg-gray-100 dark:text-white dark:border-secondary-dark dark:hover:bg-gray-800',
+        checked: 'border-primary bg-primary/30 text-primary-700 hover:bg-primary/30 dark:border-primary-700 dark:bg-primary/30 dark:text-white dark:hover:bg-primary/30',
+        checkbox: 'border-gray-300 dark:border-secondary-dark',
+        checkedCheckbox: 'border-primary bg-primary-700 dark:border-primary dark:bg-primary',
     },
-}
+};
 
 export type ListCheckBoxInputProps = {
     options: CheckboxOptionType[];
     selectedValues: CheckboxOptionType[] | undefined;
     onValueChange: (value: CheckboxOptionType[]) => void;
-    containerClassName?: string;
-    inputLabelClassName?: (option: CheckboxOptionType, isChecked: boolean) => string;
-    inputGroupClassName?: (option: CheckboxOptionType, isChecked: boolean) => string;
-    inputCheckboxClassName?: (option: CheckboxOptionType, isChecked: boolean) => string;
     variant?: keyof typeof CheckboxVariants;
     checkboxSize?: keyof typeof CheckboxSizes;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'className'>;
 
 export const ListCheckboxInput: React.FC<ListCheckBoxInputProps> = ({
     name,
     options,
     selectedValues,
     onValueChange,
-    containerClassName,
-    inputGroupClassName,
-    inputLabelClassName,
-    inputCheckboxClassName,
     variant = 'subtle',
     checkboxSize = 'md',
     disabled,
@@ -75,12 +67,12 @@ export const ListCheckboxInput: React.FC<ListCheckBoxInputProps> = ({
     const variantClasses = CheckboxVariants[variant];
 
     return (
-        <div className={cn('flex flex-wrap gap-3', containerClassName)}>
+        <div className="flex flex-wrap gap-3">
             {options.map((option, index) => {
-                const isChecked = selectedValues?.some(selected => selected.value === option.value) ?? false
+                const isChecked = selectedValues?.some(selected => selected.value === option.value) ?? false;
                 return (
                     <label
-                        key={index}
+                        key={option.value ?? index}
                         className={cn(
                             'relative flex items-center rounded-md cursor-pointer transition-all duration-200 border px-3 py-2',
                             sizeClasses.container,
@@ -88,8 +80,7 @@ export const ListCheckboxInput: React.FC<ListCheckBoxInputProps> = ({
                             {
                                 [variantClasses.checked]: isChecked,
                                 'opacity-50 cursor-not-allowed': disabled,
-                            },
-                            inputGroupClassName?.(option, isChecked)
+                            }
                         )}
                     >
                         <input
@@ -114,8 +105,7 @@ export const ListCheckboxInput: React.FC<ListCheckBoxInputProps> = ({
                                 variantClasses.checkbox,
                                 {
                                     [variantClasses.checkedCheckbox]: isChecked,
-                                },
-                                inputCheckboxClassName?.(option, isChecked)
+                                }
                             )}
                         >
                             {isChecked && (
@@ -135,7 +125,7 @@ export const ListCheckboxInput: React.FC<ListCheckBoxInputProps> = ({
                                 </span>
                             )}
                         </span>
-                        <span className={cn('ml-2', sizeClasses.label, inputLabelClassName?.(option, isChecked))}>{option.label}</span>
+                        <span className={cn('ml-2', sizeClasses.label)}>{option.label}</span>
                     </label>
                 );
             })}

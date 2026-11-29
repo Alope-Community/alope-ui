@@ -1,13 +1,10 @@
 import React from 'react';
 import { cn } from 'clsx-for-tailwind';
 
-export interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'className'> {
   label?: React.ReactNode;
   indeterminate?: boolean;
-  checkboxClassName?: string;
-  labelClassName?: string;
   description?: string;
-  descriptionClassName?: string;
 }
 
 export const CheckboxInput = React.forwardRef<HTMLInputElement, CheckboxProps>(
@@ -15,11 +12,7 @@ export const CheckboxInput = React.forwardRef<HTMLInputElement, CheckboxProps>(
     {
       label,
       description,
-      className = '',
       indeterminate = false,
-      descriptionClassName,
-      checkboxClassName,
-      labelClassName,
       disabled,
       readOnly,
       children,
@@ -56,8 +49,7 @@ export const CheckboxInput = React.forwardRef<HTMLInputElement, CheckboxProps>(
       <label
         className={cn(
           'inline-flex items-center gap-3 cursor-pointer select-none',
-          disabled && 'opacity-50 cursor-not-allowed',
-          className
+          disabled && 'opacity-50 cursor-not-allowed'
         )}
       >
         <span className="relative inline-flex items-center justify-center w-5 h-5">
@@ -77,8 +69,7 @@ export const CheckboxInput = React.forwardRef<HTMLInputElement, CheckboxProps>(
               'w-5 h-5 rounded border border-gray-300 dark:border-gray-600 flex items-center justify-center transition-colors duration-200',
               {
                 'bg-primary border-primary dark:bg-primary-dark dark:border-primary-dark': isChecked || indeterminate,
-              },
-              checkboxClassName
+              }
             )}
           >
             {indeterminate ? (
@@ -108,12 +99,12 @@ export const CheckboxInput = React.forwardRef<HTMLInputElement, CheckboxProps>(
 
         <div className="flex flex-col gap-1">
           {children}
-          {label && <span className={cn('font-medium text-sm dark:text-white', labelClassName)}>{label}</span>}
+          {label && <span className="font-medium text-sm dark:text-white">{label}</span>}
           {description && (
-            <span className={cn('text-secondary-700 text-sm dark:text-secondary-dark', descriptionClassName)}>{description}</span>
+            <span className="text-secondary-700 text-sm dark:text-secondary-dark">{description}</span>
           )}
         </div>
       </label>
-    )
+    );
   }
-)
+);
