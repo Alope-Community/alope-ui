@@ -1,12 +1,9 @@
-import { cn } from 'clsx-for-tailwind';
 import React, { type InputHTMLAttributes } from 'react';
 
 export type TextInputProps = {
     label?: string;
     error?: string;
-    labelClassName?: string;
-    errorClassName?: string;
-} & InputHTMLAttributes<HTMLInputElement>
+} & InputHTMLAttributes<HTMLInputElement>;
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
     ({
@@ -14,13 +11,18 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
         id,
         name,
         error,
-        labelClassName,
-        errorClassName,
         ...props
     }, ref) => {
         return (
             <div className="w-full">
-                {label && <label htmlFor={id || name} className={cn("block text-sm font-medium mb-1 dark:text-white", labelClassName)}>{label}</label>}
+                {label && (
+                    <label
+                        htmlFor={id || name}
+                        className="block text-sm font-medium mb-1 dark:text-white"
+                    >
+                        {label}
+                    </label>
+                )}
                 <input
                     ref={ref}
                     id={id || name}
@@ -29,9 +31,10 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
                         } ${props.disabled ? 'bg-secondary/30 cursor-not-allowed' : ''}`}
                     {...props}
                 />
-                {error && <p className={cn("mt-1 text-sm text-error", errorClassName)}>{error}</p>}
+                {error && <p className="mt-1 text-sm text-error">{error}</p>}
             </div>
-        )
-    })
+        );
+    }
+);
 
 TextInput.displayName = 'TextInput';
