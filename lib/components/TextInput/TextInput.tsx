@@ -1,9 +1,10 @@
 import React, { type InputHTMLAttributes } from 'react';
+import { cn } from 'clsx-for-tailwind';
 
 export type TextInputProps = {
     label?: string;
     error?: string;
-} & InputHTMLAttributes<HTMLInputElement>;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
 
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
     ({
@@ -18,7 +19,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
                 {label && (
                     <label
                         htmlFor={id || name}
-                        className="block text-sm font-medium mb-1 dark:text-white"
+                        className="block text-sm font-medium mb-1 text-gray-900 dark:text-neutral-100"
                     >
                         {label}
                     </label>
@@ -27,11 +28,19 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
                     ref={ref}
                     id={id || name}
                     name={name}
-                    className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:text-white dark:placeholder:text-white ${error ? 'border-error dark:border-error-dark' : 'border-secondary dark:border-secondary-dark'
-                        } ${props.disabled ? 'bg-secondary/30 cursor-not-allowed' : ''}`}
+                    className={cn(
+                        'block w-full px-3 py-2 border rounded-md shadow-sm sm:text-sm transition-colors',
+                        'bg-white border-gray-200 text-gray-900 placeholder:text-gray-400',
+                        'dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500',
+                        'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary dark:focus:ring-primary-dark dark:focus:border-primary-dark',
+                        error && 'border-error dark:border-error-dark focus:ring-error focus:border-error dark:focus:ring-error-dark dark:focus:border-error-dark',
+                        props.disabled && 'opacity-50 bg-gray-100 dark:bg-neutral-800 cursor-not-allowed'
+                    )}
                     {...props}
                 />
-                {error && <p className="mt-1 text-sm text-error">{error}</p>}
+                {error && (
+                    <p className="mt-1 text-sm text-error dark:text-error-dark">{error}</p>
+                )}
             </div>
         );
     }

@@ -22,7 +22,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({ label, error, ...props
     control: ({ isFocused, isDisabled }) =>
       cn(
         '!w-full !border !rounded-md !shadow-sm sm:!text-sm !min-h-[38px] !bg-white dark:!bg-neutral-900 transition-colors',
-        isDisabled && '!opacity-50 !cursor-not-allowed',
+        isDisabled && '!opacity-50 !bg-gray-100 dark:!bg-neutral-800 !cursor-not-allowed',
         error
           ? isFocused
             ? '!border-error dark:!border-error-dark !ring-1 !ring-error dark:!ring-error-dark'
