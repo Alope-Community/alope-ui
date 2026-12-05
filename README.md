@@ -1,4 +1,199 @@
-# ALOPE UI Library
+<div align="center">
+  <!-- Ganti src dengan URL logo Alope UI Anda -->
+  <img src="./public/favicon/favicon-32x32.png" alt="Alope UI Logo" width="32" />
+  
+  # Alope UI
+  
+  **Build Interfaces Faster. Focus on What Matters.**
+
+  A modern React component library built with Tailwind CSS, designed to simplify your development workflow. Build beautiful, accessible, and responsive interfaces with less effort.
+
+  <!-- Badges -->
+  <p>
+    <a href="https://www.npmjs.com/package/alope-ui">
+      <img src="https://img.shields.io/npm/v/alope-ui?color=10b981&label=npm" alt="NPM Version" />
+    </a>
+    <a href="https://www.npmjs.com/package/alope-ui">
+      <img src="https://img.shields.io/npm/dm/alope-ui?color=3b82f6" alt="NPM Downloads" />
+    </a>
+    <a href="https://github.com/alope-community/alope-ui/blob/main/LICENSE">
+      <img src="https://img.shields.io/npm/l/alope-ui?color=6366f1" alt="License" />
+    </a>
+    <img src="https://img.shields.io/badge/TypeScript-Ready-blue?logo=typescript&logoColor=white" alt="TypeScript Ready" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-Compatible-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  </p>
+
+  <p>
+    <a href="#-installation">Installation</a> •
+    <!-- <a href="#-quick-usage">Usage</a> • -->
+    <a href="#-why-alope-ui">Features</a> •
+    <a href="#-collaborators">Team</a> •
+    <a href="#-community--support">Community</a>
+  </p>
+</div>
+
+---
+
+## ✨ Why Alope UI?
+
+Spend less time writing repetitive UI code and more time building meaningful experiences. Alope UI gives you the essential building blocks to create modern interfaces while working seamlessly alongside Tailwind CSS.
+
+* **🧑‍💻 Developer Friendly:** Simple and intuitive APIs that make components easy to understand and implement.
+* **📱 Responsive Design:** Build interfaces that adapt beautifully to different screen sizes and devices.
+* **🌗 Dark Mode Ready:** Every component ships with balanced light and dark palettes out of the box.
+* **🎨 Consistent UI:** Maintain a unified visual experience across your entire application.
+* **⚡ Less Styling, More Building:** Combine ready-to-use Alope UI components with Tailwind CSS utility classes for maximum flexibility.
+
+---
+
+## 📦 Installation
+
+Install `alope-ui` directly into your React project using your preferred package manager:
+
+```bash
+# Using npm
+npm install alope-ui
+
+# Using yarn
+yarn add alope-ui
+
+# Using pnpm
+pnpm add alope-ui
+
+```
+
+> **Note:** Make sure you have **React** and **Tailwind CSS** configured in your project. Check out our [Documentation](https://ui.alope.id) for full setup instructions.
+
+---
+<!-- 
+## 🚀 Quick Usage
+
+Import the components you need and start building right away:
+
+### Button
+
+Different button variants (`solid`, `outline`, `ghost`, `plain`) for different actions.
+
+```tsx
+import { Button } from "alope-ui";
+
+export function ButtonExample() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="solid">Solid</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="plain">Plain</Button>
+    </div>
+  );
+}
+
+```
+
+### Card
+
+A clean, structured card layout for displaying grouped content and actions.
+
+```tsx
+import { Button, Card } from "alope-ui";
+
+export function CardExample() {
+  return (
+    <Card
+      title="Welcome to Alope UI"
+      description="Build something amazing with reusable UI components."
+      footer={<Button variant="solid">Learn More</Button>}
+    />
+  );
+}
+
+```
+
+### Status Badge
+
+Communicate state and status clearly with semantic visual indicators.
+
+```tsx
+import { Badge } from "alope-ui";
+
+export function BadgeExample() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Badge color="success">Active</Badge>
+      <Badge color="warning">Pending</Badge>
+      <Badge color="error">Inactive</Badge>
+    </div>
+  );
+}
+
+```
+
+### Input Field
+
+Clean, accessible input elements for forms.
+
+```tsx
+import { TextInput } from "alope-ui";
+
+export function InputExample() {
+  return (
+    <TextInput label="Your Name" placeholder="Enter your name"/>
+  );
+}
+
+``` -->
+
+---
+
+## ⚖️ Alope UI vs. Raw Tailwind CSS
+
+Alope UI and Tailwind CSS are complementary tools—not replacements for one another. Combine them to create your ideal workflow:
+
+| Feature | Alope UI (Component Library) | React + Raw Tailwind CSS |
+| --- | --- | --- |
+| **Speed** | Ready-to-use components out of the box | Manual component styling from scratch |
+| **Consistency** | Standardized, predictable component API | Requires strict internal design conventions |
+| **Codebase** | Clean JSX with minimal repetitive classes | Long utility class strings in every file |
+| **Customization** | Easily extendable with Tailwind classes | Full low-level utility flexibility |
+
+---
+
+## 👥 Collaborators
+
+Alope UI is built through collaboration and shared passion for creating better developer experiences by **Alope Community**:
+
+| Name | GitHub |
+| --- | --- |
+| **Ilham Hafidz** | [@ilhamhafidz404](https://github.com/ilhamhafidz404) |
+| **Ramadhan Fatra** | [@MrFatra](https://github.com/MrFatra) |
+| **AkaSengko24** | [@AkaSengko24](https://github.com/AkaSengko24) |
+| **Firdan Fauzan** | [@firdanaja](https://github.com/firdanaja) |
+| **Dikri Fauzan Amrulloh** | [@dikrifzn](https://github.com/dikrifzn) |
+
+---
+
+## 🌐 Community & Support
+
+**Alope Community** is a place for developers to learn, build, and share useful tools and resources together.
+
+* **Documentation:** [Explore Docs](https://ui.alope.id)
+* **GitHub:** [Alope Community](https://github.com/Alope-Community/alope-ui)
+* **Discord:** [Join our Server](https://discord.gg/j2BhcCKb)
+* **LinkedIn:** [Follow Alope Community](https://www.linkedin.com/company/alope-coding-room/posts/?feedView=all)
+
+### 💖 Support Our Open-Source Work
+
+Enjoying Alope UI? Your support helps us keep building and maintaining open-source projects for the developer community:
+
+* ☕ [Buy Me a Coffee](https://ko-fi.com/alope_commmunity)
+* 🇮🇩 [Support via Saweria](https://saweria.co/alopecommunity)
+
+---
+
+<sub>© 2026 Alope Community. All rights reserved.</sub>
+
+
+<!-- # ALOPE UI Library
 
 [![npm version](https://img.shields.io/npm/v/alope-ui.svg)](https://www.npmjs.com/package/alope-ui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -7519,4 +7714,4 @@ MIT License – Free to use, modify, and distribute.
 
 ## 🙌 Thank You
 
-Thank you for using **ALOPE UI Library**. We hope this helps you build beautiful and functional user interfaces with ease.
+Thank you for using **ALOPE UI Library**. We hope this helps you build beautiful and functional user interfaces with ease. -->
