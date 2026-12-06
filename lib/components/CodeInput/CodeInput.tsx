@@ -1,109 +1,145 @@
 import { cn } from "clsx-for-tailwind";
-import { useRef, type InputHTMLAttributes, type KeyboardEvent } from "react";
+import React, { useRef, type InputHTMLAttributes, type KeyboardEvent } from "react";
 
 const CodeInputSize = {
-    sm: 'w-10 h-10 text-sm',
-    md: 'w-12 h-12 text-base',
-    lg: 'w-14 h-14 text-lg',
-    xl: 'w-16 h-16 text-xl',
-}
+    sm: "w-10 h-10 text-sm",
+    md: "w-12 h-12 text-base",
+    lg: "w-14 h-14 text-lg",
+    xl: "w-16 h-16 text-xl",
+} as const;
+
+export type CodeInputSizeType = keyof typeof CodeInputSize;
 
 export type CodeInputProps = {
     label?: string;
-    value: string
+    error?: string;
+    value: string;
     length: number;
-    labelClassName?: string
     onCodeChange: (code: string) => void;
-    inputSize?: keyof typeof CodeInputSize;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'>;
+    inputSize?: CodeInputSizeType;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "className" | "value" | "maxLength">;
 
 export const CodeInput: React.FC<CodeInputProps> = ({
     id,
     label,
+    error,
     length,
-    value,
+    value = "",
     disabled,
-    labelClassName,
     name,
     onCodeChange,
-    inputSize = 'md',
+    inputSize = "md",
+    inputMode = "numeric",
     ...props
 }) => {
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    const inputSizeClasses = CodeInputSize[inputSize];
 
-    const inputSizeClasses = CodeInputSize[inputSize]
+    const handleInputChange = (index: number, newChar: string) => {
+        const sanitizedChar = newChar.slice(-1);
+        const chars = Array.from({ length }, (_, i) => value[i] ?? "");
+        chars[index] = sanitizedChar;
 
-    const findFirstEmptyIndex = () => {
-        for (let i = 0; i < length; i++) {
-            if (!inputRefs.current[i]?.value) {
-                return i;
-            }
-        }
-        return -1;
-    };
+        const nextCode = chars.join("");
+        onCodeChange(nextCode);
 
-    const handleInputChange = (index: number) => {
-        const code = inputRefs.current.map(input => input?.value || '').join('');
-        if (onCodeChange) {
-            onCodeChange(code);
-        }
-
-        if (inputRefs.current[index]?.value && index < length - 1) {
+        if (sanitizedChar && index < length - 1) {
             inputRefs.current[index + 1]?.focus();
         }
     };
 
     const handleFocus = (index: number) => {
-        const firstEmptyIndex = findFirstEmptyIndex();
+        const firstEmptyIndex = Array.from({ length }, (_, i) => i).find(
+            (i) => !value[i]
+        );
 
-        if (firstEmptyIndex !== -1 && firstEmptyIndex < index) {
+        if (firstEmptyIndex !== undefined && firstEmptyIndex < index) {
             inputRefs.current[firstEmptyIndex]?.focus();
         }
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
-        if (e.key === "Backspace" && !inputRefs.current[index]?.value && index > 0) {
+        if (e.key === "Backspace") {
+            if (value[index]) {
+                const chars = Array.from({ length }, (_, i) => value[i] ?? "");
+                chars[index] = "";
+                onCodeChange(chars.join(""));
+            } else if (index > 0) {
+                inputRefs.current[index - 1]?.focus();
+            }
+        } else if (e.key === "ArrowLeft" && index > 0) {
+            e.preventDefault();
             inputRefs.current[index - 1]?.focus();
+        } else if (e.key === "ArrowRight" && index < length - 1) {
+            e.preventDefault();
+            inputRefs.current[index + 1]?.focus();
         }
     };
 
     const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
         e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').slice(0, length);
-        pastedData.split('').forEach((char, index) => {
-            if (inputRefs.current[index]) {
-                inputRefs.current[index]!.value = char;
-                handleInputChange(index);
-            }
-        });
+        if (disabled) return;
+
+        const pastedData = e.clipboardData.getData("text").trim().slice(0, length);
+        if (!pastedData) return;
+
+        const chars = Array.from({ length }, (_, i) => pastedData[i] ?? value[i] ?? "");
+        onCodeChange(chars.join(""));
+
+        const nextFocusIndex = Math.min(pastedData.length, length - 1);
+        inputRefs.current[nextFocusIndex]?.focus();
     };
 
     return (
-        <div className="flex flex-col gap-2">
-            {label && <label htmlFor={id || name} className={cn("block text-sm font-medium mb-1 dark:text-white", labelClassName)}>{label}</label>}
-            <div className="flex gap-2" onPaste={handlePaste}>
+        <div className="w-full">
+            {label && (
+                <label
+                    htmlFor={id || name ? `${id || name}-0` : undefined}
+                    className="block text-sm font-medium mb-1.5 text-gray-900 dark:text-neutral-100"
+                >
+                    {label}
+                </label>
+            )}
+
+            <div className="flex flex-wrap gap-2" onPaste={handlePaste}>
                 {Array.from({ length }, (_, index) => (
                     <input
                         key={index}
-                        ref={el => { inputRefs.current[index] = el }}
+                        id={id || name ? `${id || name}-${index}` : undefined}
+                        name={name ? `${name}[${index}]` : undefined}
+                        ref={(el) => {
+                            inputRefs.current[index] = el;
+                        }}
                         type="text"
+                        inputMode={inputMode}
+                        autoComplete={index === 0 ? "one-time-code" : "off"}
+                        aria-label={`${label ?? "Code"} digit ${index + 1}`}
                         disabled={disabled}
-                        value={value?.[index]}
+                        value={value[index] ?? ""}
                         maxLength={1}
-                        onChange={() => handleInputChange(index)}
-                        onKeyDown={e => handleKeyDown(e, index)}
+                        onChange={(e) => handleInputChange(index, e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, index)}
                         onFocus={() => handleFocus(index)}
                         className={cn(
-                            'text-center border rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary border-secondary dark:text-white dark:placeholder:text-white',
+                            "text-center font-semibold border rounded-md shadow-sm transition-colors",
+                            "bg-white border-gray-200 text-gray-900 placeholder:text-gray-400",
+                            "dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500",
+                            "focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary dark:focus:ring-primary-dark dark:focus:border-primary-dark",
                             inputSizeClasses,
-                            {
-                                'bg-secondary/40 cursor-not-allowed ': disabled
-                            }
+                            error &&
+                            "border-error dark:border-error-dark focus:ring-error focus:border-error dark:focus:ring-error-dark dark:focus:border-error-dark",
+                            disabled && "opacity-50 bg-gray-100 dark:bg-neutral-800 cursor-not-allowed"
                         )}
                         {...props}
                     />
                 ))}
             </div>
+
+            {error && (
+                <p className="mt-1.5 text-sm text-error dark:text-error-dark">
+                    {error}
+                </p>
+            )}
         </div>
     );
 };

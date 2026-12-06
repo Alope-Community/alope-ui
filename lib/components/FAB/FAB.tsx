@@ -1,25 +1,30 @@
-import { cn } from 'clsx-for-tailwind'
-import { Children, isValidElement, useEffect, useState } from 'react'
-import { getVariantClasses, type ButtonVariant, type ButtonColor } from '../Button/Button'
+import { cn } from 'clsx-for-tailwind';
+import React, { Children, isValidElement, useEffect, useState } from 'react';
+import { getVariantClasses, type ButtonVariant, type ButtonColor } from '../Button/Button';
 
 const FABSizes = {
-  sm: 'w-11 h-11 font-medium rounded-sm rounded rounded-full',
-  md: 'w-14 h-14 font-semibold tracking-[.2px] rounded-md rounded rounded-full',
-  lg: 'w-19 h-19 text-lg font-semibold rounded-lg rounded rounded-full',
-}
+  sm: 'w-11 h-11 text-sm font-medium rounded-full',
+  md: 'w-14 h-14 text-base font-semibold tracking-[.2px] rounded-full',
+  lg: 'w-16 h-16 text-lg font-semibold rounded-full',
+} as const;
 
-type FABProps = {
-  children: React.ReactNode
-  direction?: 'horizontal' | 'vertical'
-  size?: keyof typeof FABSizes
-  variant?: ButtonVariant
-  variantType?: ButtonColor
-  isOpen: boolean
-  onOpen: () => void
-  icon?: React.ReactNode
-}
+export type FABDirection = 'horizontal' | 'vertical';
+export type FABSize = keyof typeof FABSizes;
 
-export const FAB = ({
+export type FABProps = {
+  children: React.ReactNode;
+  direction?: FABDirection;
+  size?: FABSize;
+  variant?: ButtonVariant;
+  variantType?: ButtonColor;
+  isOpen: boolean;
+  onOpen: () => void;
+  icon?: React.ReactNode;
+  disabled?: boolean;
+  ariaLabel?: string;
+};
+
+export const FAB: React.FC<FABProps> = ({
   children,
   direction = 'vertical',
   size = 'md',
@@ -27,40 +32,43 @@ export const FAB = ({
   variantType = 'primary',
   isOpen,
   onOpen,
-  icon = '+'
-}: FABProps) => {
-  const [shouldRender, setShouldRender] = useState(isOpen)
-  const [isAnimatingOut, setIsAnimatingOut] = useState(false)
+  icon,
+  disabled = false,
+  ariaLabel = 'Toggle floating actions',
+}) => {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
+
+  const validChildren = Children.toArray(children).filter(isValidElement);
 
   useEffect(() => {
     if (isOpen) {
-      setShouldRender(true)
-      setIsAnimatingOut(false)
+      setShouldRender(true);
+      setIsAnimatingOut(false);
     } else if (shouldRender) {
-      setIsAnimatingOut(true)
+      setIsAnimatingOut(true);
+      const totalDuration = 300 + Math.max(0, validChildren.length - 1) * 100;
       const timeout = setTimeout(() => {
-        setShouldRender(false)
-        setIsAnimatingOut(false)
-      }, 300) // durasi animasi pop dan pop-out harus sama dengan CSS animasi (0.3s)
-      return () => clearTimeout(timeout)
+        setShouldRender(false);
+        setIsAnimatingOut(false);
+      }, totalDuration);
+      return () => clearTimeout(timeout);
     }
-  }, [isOpen, shouldRender])
+  }, [isOpen, shouldRender, validChildren.length]);
 
-  const directionClasses = {
-    vertical: 'flex-col-reverse space-y-2 space-y-reverse mb-2',
-    horizontal: 'flex-row-reverse space-x-2 space-x-reverse mr-2',
-  }
+  const sizeClasses = FABSizes[size];
+  const variantClasses = getVariantClasses(variant, variantType);
+  const isDefaultIcon = icon === undefined;
 
-  const sizeClasses = FABSizes[size]
-  const variantClasses = getVariantClasses(variant, variantType)
-
-  const animatedChildren = Children.toArray(children).map((child, index, arr) => {
-    if (!isValidElement(child)) return child
-    const reverseIndex = arr.length - 1 - index
+  const animatedChildren = validChildren.map((child, index, arr) => {
+    const reverseIndex = arr.length - 1 - index;
     return (
       <div
-        key={index}
-        style={{ animationDelay: `${isAnimatingOut ? reverseIndex * 100 : index * 100}ms` }}
+        key={child.key ?? index}
+        style={{
+          animationDelay: `${isAnimatingOut ? reverseIndex * 100 : index * 100}ms`,
+          animationFillMode: 'forwards',
+        }}
         className={cn(
           !isAnimatingOut && 'opacity-0',
           isAnimatingOut ? 'animate-pop-out' : 'animate-pop'
@@ -68,34 +76,69 @@ export const FAB = ({
       >
         {child}
       </div>
-    )
-  })
+    );
+  });
 
   return (
-    <div className="fixed bottom-8 right-8 flex flex-col items-end z-50">
+    <div
+      className={cn(
+        'fixed bottom-8 right-8 z-50 flex gap-3',
+        direction === 'vertical' ? 'flex-col items-end' : 'flex-row items-center'
+      )}
+    >
       {/* Action buttons container */}
-      <div className={direction === 'vertical' ? 'block' : 'flex'}>
-
-        <div className={cn('flex items-center transition-all duration-300 ease-in-out', directionClasses[direction])}>
-          {shouldRender && animatedChildren}
-        </div>
-
-        {/* Main FAB button */}
-        <button
-          onClick={onOpen}
-          className={cn("shadow-lg flex w-full items-center justify-center hover:cursor-pointer", sizeClasses, variantClasses)}
-          aria-expanded={isOpen}
-          aria-haspopup="true"
+      {shouldRender && (
+        <div
+          role="menu"
+          className={cn(
+            'flex items-center gap-2.5',
+            direction === 'vertical' ? 'flex-col-reverse' : 'flex-row-reverse'
+          )}
         >
-          <span
-            className={`transform transition-transform duration-300 ${isOpen ? 'rotate-45' : 'rotate-0'}`}
-          >
-            {icon}
-          </span>
-        </button>
+          {animatedChildren}
+        </div>
+      )}
 
-      </div>
-
+      {/* Main FAB button */}
+      <button
+        type="button"
+        onClick={onOpen}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        className={cn(
+          'shrink-0 shadow-lg flex items-center justify-center transition-all duration-200 select-none',
+          disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-95',
+          sizeClasses,
+          variantClasses
+        )}
+      >
+        <span
+          className={cn(
+            'inline-flex items-center justify-center transition-transform duration-300',
+            isDefaultIcon && (isOpen ? 'rotate-45' : 'rotate-0')
+          )}
+        >
+          {isDefaultIcon ? (
+            <svg
+              className="w-6 h-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                d="M12 5v14M5 12h14"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ) : (
+            icon
+          )}
+        </span>
+      </button>
     </div>
-  )
-}
+  );
+};
