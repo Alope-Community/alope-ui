@@ -1,14 +1,13 @@
-import { cn } from "clsx-for-tailwind"
-import React from "react"
+import { cn } from "clsx-for-tailwind";
+import React from "react";
 
 export interface BottomNavbarActionProps {
-  label?: React.ReactNode
-  icon?: React.ReactNode
-  value: string
-  selectedValue?: string
-  onChangeValue?: (value: string) => void
-  labelClassName?: string
-  className?: string
+  label?: React.ReactNode;
+  icon?: React.ReactNode;
+  value: string;
+  selectedValue?: string;
+  onChangeValue?: (value: string) => void;
+  disabled?: boolean;
 }
 
 export const BottomNavbarAction: React.FC<BottomNavbarActionProps> = ({
@@ -17,28 +16,29 @@ export const BottomNavbarAction: React.FC<BottomNavbarActionProps> = ({
   value,
   selectedValue,
   onChangeValue,
-  labelClassName,
-  className
+  disabled = false,
 }) => {
   const isActive = value === selectedValue;
 
   return (
     <button
-      onClick={() => onChangeValue?.(value)}
+      type="button"
+      disabled={disabled}
+      aria-current={isActive ? "page" : undefined}
+      onClick={() => {
+        if (!disabled) onChangeValue?.(value);
+      }}
       className={cn(
-        `inline-flex flex-1 flex-col items-center justify-center p-5 group`,
-        isActive ? 'bg-secondary-30-50 dark:bg-secondary/10' : 'hover:bg-secondary-30 dark:hover:bg-secondary/30',
-        className
+        "inline-flex flex-1 flex-col items-center justify-center gap-1 py-3 px-2 transition-colors select-none",
+        disabled
+          ? "opacity-50 cursor-not-allowed text-gray-400 dark:text-neutral-600"
+          : isActive
+            ? "cursor-pointer bg-primary/10 dark:bg-primary/15 text-primary dark:text-primary-dark"
+            : "cursor-pointer text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
       )}
     >
-      {icon}
-      <span className={cn(
-        `text-sm`,
-        isActive ? 'text-primary' : 'text-secondary-dark-700 dark:text-secondary-dark group-hover:text-secondary-700 dark:group-hover:text-white',
-        labelClassName
-      )}>
-        {label}
-      </span>
-    </button >
-  )
-}
+      {icon && <span className="inline-flex items-center justify-center">{icon}</span>}
+      {label && <span className="text-xs font-medium leading-none">{label}</span>}
+    </button>
+  );
+};

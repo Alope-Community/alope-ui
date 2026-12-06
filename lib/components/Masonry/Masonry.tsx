@@ -90,63 +90,65 @@ const responsiveColsClass = {
 
 const responsiveGapClass = {
   base: {
-    1: "gap-1",
-    2: "gap-2",
-    3: "gap-3",
-    4: "gap-4",
-    5: "gap-5",
-    6: "gap-6",
+    1: "gap-1 [&>*]:mb-1",
+    2: "gap-2 [&>*]:mb-2",
+    3: "gap-3 [&>*]:mb-3",
+    4: "gap-4 [&>*]:mb-4",
+    5: "gap-5 [&>*]:mb-5",
+    6: "gap-6 [&>*]:mb-6",
   },
   sm: {
-    1: "sm:gap-1",
-    2: "sm:gap-2",
-    3: "sm:gap-3",
-    4: "sm:gap-4",
-    5: "sm:gap-5",
-    6: "sm:gap-6",
+    1: "sm:gap-1 sm:[&>*]:mb-1",
+    2: "sm:gap-2 sm:[&>*]:mb-2",
+    3: "sm:gap-3 sm:[&>*]:mb-3",
+    4: "sm:gap-4 sm:[&>*]:mb-4",
+    5: "sm:gap-5 sm:[&>*]:mb-5",
+    6: "sm:gap-6 sm:[&>*]:mb-6",
   },
   md: {
-    1: "md:gap-1",
-    2: "md:gap-2",
-    3: "md:gap-3",
-    4: "md:gap-4",
-    5: "md:gap-5",
-    6: "md:gap-6",
+    1: "md:gap-1 md:[&>*]:mb-1",
+    2: "md:gap-2 md:[&>*]:mb-2",
+    3: "md:gap-3 md:[&>*]:mb-3",
+    4: "md:gap-4 md:[&>*]:mb-4",
+    5: "md:gap-5 md:[&>*]:mb-5",
+    6: "md:gap-6 md:[&>*]:mb-6",
   },
   lg: {
-    1: "lg:gap-1",
-    2: "lg:gap-2",
-    3: "lg:gap-3",
-    4: "lg:gap-4",
-    5: "lg:gap-5",
-    6: "lg:gap-6",
+    1: "lg:gap-1 lg:[&>*]:mb-1",
+    2: "lg:gap-2 lg:[&>*]:mb-2",
+    3: "lg:gap-3 lg:[&>*]:mb-3",
+    4: "lg:gap-4 lg:[&>*]:mb-4",
+    5: "lg:gap-5 lg:[&>*]:mb-5",
+    6: "lg:gap-6 lg:[&>*]:mb-6",
   },
   xl: {
-    1: "xl:gap-1",
-    2: "xl:gap-2",
-    3: "xl:gap-3",
-    4: "xl:gap-4",
-    5: "xl:gap-5",
-    6: "xl:gap-6",
+    1: "xl:gap-1 xl:[&>*]:mb-1",
+    2: "xl:gap-2 xl:[&>*]:mb-2",
+    3: "xl:gap-3 xl:[&>*]:mb-3",
+    4: "xl:gap-4 xl:[&>*]:mb-4",
+    5: "xl:gap-5 xl:[&>*]:mb-5",
+    6: "xl:gap-6 xl:[&>*]:mb-6",
   },
   "2xl": {
-    1: "2xl:gap-1",
-    2: "2xl:gap-2",
-    3: "2xl:gap-3",
-    4: "2xl:gap-4",
-    5: "2xl:gap-5",
-    6: "2xl:gap-6",
+    1: "2xl:gap-1 2xl:[&>*]:mb-1",
+    2: "2xl:gap-2 2xl:[&>*]:mb-2",
+    3: "2xl:gap-3 2xl:[&>*]:mb-3",
+    4: "2xl:gap-4 2xl:[&>*]:mb-4",
+    5: "2xl:gap-5 2xl:[&>*]:mb-5",
+    6: "2xl:gap-6 2xl:[&>*]:mb-6",
   },
 } as const;
 
-type Breakpoint = "base" | "sm" | "md" | "lg" | "xl" | "lg" | "xl" | "2xl";
+export type Breakpoint = "base" | "sm" | "md" | "lg" | "xl" | "2xl";
+export type MasonryColsCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export type MasonryGapSize = 1 | 2 | 3 | 4 | 5 | 6;
+
 export type ResponsiveValueMasonry<T extends number | string> =
   | T
   | Partial<Record<Breakpoint, T>>;
-type ResponsiveCols = ResponsiveValueMasonry<
-  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
->;
-type ResponsiveGap = ResponsiveValueMasonry<1 | 2 | 3 | 4 | 5 | 6>;
+
+export type ResponsiveCols = ResponsiveValueMasonry<MasonryColsCount>;
+export type ResponsiveGap = ResponsiveValueMasonry<MasonryGapSize>;
 
 function normalizeResponsiveProp<T extends number>(
   value?: ResponsiveValueMasonry<T>
@@ -157,46 +159,49 @@ function normalizeResponsiveProp<T extends number>(
   return value;
 }
 
-function getResponsiveColsClasses(values?: ResponsiveCols): string[] {
+function getResponsiveColsClasses(values?: Partial<Record<Breakpoint, MasonryColsCount>>): string[] {
   if (!values) return [];
 
   return Object.entries(values).map(([breakpoint, value]) => {
     return (
       responsiveColsClass[breakpoint as Breakpoint]?.[
-        value as keyof (typeof responsiveColsClass)["base"]
+      value as keyof (typeof responsiveColsClass)["base"]
       ] ?? ""
     );
   });
 }
 
-function getResponsiveGapClasses(values?: ResponsiveGap): string[] {
+function getResponsiveGapClasses(values?: Partial<Record<Breakpoint, MasonryGapSize>>): string[] {
   if (!values) return [];
 
   return Object.entries(values).map(([breakpoint, value]) => {
     return (
       responsiveGapClass[breakpoint as Breakpoint]?.[
-        value as keyof (typeof responsiveGapClass)["base"]
+      value as keyof (typeof responsiveGapClass)["base"]
       ] ?? ""
     );
   });
 }
 
-export interface MasonryProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface MasonryProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
   children: React.ReactNode;
-  className?: string;
   cols?: ResponsiveCols;
   gap?: ResponsiveGap;
 }
 
 export const Masonry = React.forwardRef<HTMLDivElement, MasonryProps>(
-  ({ children, className, cols, gap = 4, ...props }, ref) => {
+  ({ children, cols = { base: 1, sm: 2, lg: 3 }, gap = 4, ...props }, ref) => {
     const colsClasses = getResponsiveColsClasses(normalizeResponsiveProp(cols));
     const gapClasses = getResponsiveGapClasses(normalizeResponsiveProp(gap));
 
     return (
       <div
         ref={ref}
-        className={cn("grid-mason", colsClasses, gapClasses, className)}
+        className={cn(
+          "w-full [&>*]:break-inside-avoid",
+          colsClasses,
+          gapClasses
+        )}
         {...props}
       >
         {children}
@@ -204,3 +209,5 @@ export const Masonry = React.forwardRef<HTMLDivElement, MasonryProps>(
     );
   }
 );
+
+Masonry.displayName = "Masonry";

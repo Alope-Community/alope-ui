@@ -1,257 +1,304 @@
-// import React, { useState, useEffect, useRef, useLayoutEffect, type InputHTMLAttributes } from 'react';
-// import { TextInput } from '../TextInput/TextInput';
-// import { cn } from 'clsx-for-tailwind';
+import React, { useState, useEffect, useRef, useLayoutEffect, type InputHTMLAttributes } from 'react';
+import { TextInput } from '../TextInput/TextInput';
+import { cn } from 'clsx-for-tailwind';
 
-// const DatePickerColors = {
-//     success: {
-//         input: 'focus:ring-success focus:border-success',
-//         outline: 'outline-success dark:outline-success-dark',
-//         header: 'bg-success dark:bg-success-dark',
-//         icon: 'hover:bg-success-700 dark:hover:bg-success-dark-700',
-//         day: 'bg-success dark:bg-success-dark',
-//     },
-//     info: {
-//         input: 'focus:ring-info focus:border-info',
-//         outline: 'outline-info dark:outline-info-dark',
-//         header: 'bg-info dark:bg-info-dark',
-//         icon: 'hover:bg-info-700 dark:hover:bg-info-dark-700',
-//         day: 'bg-info dark:bg-info-dark',
-//     },
-//     error: {
-//         input: 'focus:ring-error focus:border-error',
-//         outline: 'outline-error dark:outline-error-dark',
-//         header: 'bg-error dark:bg-error-dark',
-//         icon: 'hover:bg-error-700 dark:hover:bg-error-dark-700',
-//         day: 'bg-error dark:bg-error-dark',
-//     },
-//     warning: {
-//         input: 'focus:ring-warning focus:border-warning',
-//         outline: 'outline-warning dark:outline-warning-dark',
-//         header: 'bg-warning dark:bg-warning-dark',
-//         icon: 'hover:bg-warning-700 dark:hover:bg-warning-dark-700',
-//         day: 'bg-warning dark:bg-warning-dark',
-//     },
-//     default: {
-//         input: '',
-//         outline: '',
-//         header: '',
-//         icon: '',
-//         day: '',
-//     },
-// }
+const DatePickerColors = {
+    primary: {
+        header: 'bg-primary dark:bg-primary-dark',
+        icon: 'hover:bg-primary-700 dark:hover:bg-primary-dark-700',
+        day: 'bg-primary dark:bg-primary-dark text-white',
+        today: 'ring-1 ring-primary dark:ring-primary-dark',
+    },
+    success: {
+        header: 'bg-success dark:bg-success-dark',
+        icon: 'hover:bg-success-700 dark:hover:bg-success-dark-700',
+        day: 'bg-success dark:bg-success-dark text-white',
+        today: 'ring-1 ring-success dark:ring-success-dark',
+    },
+    info: {
+        header: 'bg-info dark:bg-info-dark',
+        icon: 'hover:bg-info-700 dark:hover:bg-info-dark-700',
+        day: 'bg-info dark:bg-info-dark text-white',
+        today: 'ring-1 ring-info dark:ring-info-dark',
+    },
+    error: {
+        header: 'bg-error dark:bg-error-dark',
+        icon: 'hover:bg-error-700 dark:hover:bg-error-dark-700',
+        day: 'bg-error dark:bg-error-dark text-white',
+        today: 'ring-1 ring-error dark:ring-error-dark',
+    },
+    warning: {
+        header: 'bg-warning dark:bg-warning-dark',
+        icon: 'hover:bg-warning-700 dark:hover:bg-warning-dark-700',
+        day: 'bg-warning dark:bg-warning-dark text-white',
+        today: 'ring-1 ring-warning dark:ring-warning-dark',
+    },
+} as const;
 
-// type DatePickerProps = {
-//     label?: string;
-//     selectedDate?: Date;
-//     labelClassName?: string
-//     color?: keyof typeof DatePickerColors
-//     onDateChange?: (date: Date) => void;
-// } & InputHTMLAttributes<HTMLInputElement>
+export type DatePickerColor = keyof typeof DatePickerColors;
 
-// export const DatePicker: React.FC<DatePickerProps> = ({
-//     label,
-//     id,
-//     name,
-//     color = 'default',
-//     labelClassName,
-//     selectedDate: initialSelectedDate,
-//     onDateChange,
-// }) => {
-//     const [selectedDate, setSelectedDate] = useState<Date | null>(
-//         initialSelectedDate || null
-//     );
-//     const [isOpen, setIsOpen] = useState(false);
-//     const [currentMonth, setCurrentMonth] = useState(
-//         selectedDate ? selectedDate.getMonth() : new Date().getMonth()
-//     );
-//     const [currentYear, setCurrentYear] = useState(
-//         selectedDate ? selectedDate.getFullYear() : new Date().getFullYear()
-//     );
-//     const [calendarPosition, setCalendarPosition] = useState('bottom');
-//     const datePickerRef = useRef<HTMLDivElement>(null);
-//     const inputRef = useRef<HTMLInputElement>(null);
+export type DatePickerProps = {
+    label?: string;
+    error?: string;
+    selectedDate?: Date | null;
+    color?: DatePickerColor;
+    onDateChange?: (date: Date) => void;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'value' | 'onChange'>;
 
-//     const inputClasess = DatePickerColors[color].input
-//     const dayClasess = DatePickerColors[color].day
-//     const headerClasess = DatePickerColors[color].header
-//     const iconClasess = DatePickerColors[color].icon
-//     const outlineClasess = DatePickerColors[color].outline
+export const DatePicker: React.FC<DatePickerProps> = ({
+    label,
+    error,
+    id,
+    name,
+    color = 'primary',
+    selectedDate: initialSelectedDate,
+    onDateChange,
+    placeholder = 'Select a date',
+    disabled,
+    ...props
+}) => {
+    const [selectedDate, setSelectedDate] = useState<Date | null>(
+        initialSelectedDate ?? null
+    );
+    const [isOpen, setIsOpen] = useState(false);
+    const [currentMonth, setCurrentMonth] = useState(
+        selectedDate ? selectedDate.getMonth() : new Date().getMonth()
+    );
+    const [currentYear, setCurrentYear] = useState(
+        selectedDate ? selectedDate.getFullYear() : new Date().getFullYear()
+    );
+    const [calendarPosition, setCalendarPosition] = useState<'top' | 'bottom'>('bottom');
 
-//     useLayoutEffect(() => {
-//         if (isOpen && inputRef.current) {
-//             const inputRect = inputRef.current.getBoundingClientRect();
-//             const spaceBelow = window.innerHeight - inputRect.bottom;
-//             const calendarHeight = 300; // Approximate height of the calendar
+    const datePickerRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
-//             if (spaceBelow < calendarHeight) {
-//                 setCalendarPosition('top');
-//             } else {
-//                 setCalendarPosition('bottom');
-//             }
-//         }
-//     }, [isOpen]);
+    const colorClasses = DatePickerColors[color];
 
-//     useEffect(() => {
-//         if (initialSelectedDate) {
-//             setSelectedDate(initialSelectedDate);
-//             setCurrentMonth(initialSelectedDate.getMonth());
-//             setCurrentYear(initialSelectedDate.getFullYear());
-//         }
-//     }, [initialSelectedDate]);
+    useLayoutEffect(() => {
+        if (isOpen && inputRef.current) {
+            const inputRect = inputRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - inputRect.bottom;
+            const calendarHeight = 320;
 
-//     useEffect(() => {
-//         function handleClickOutside(event: MouseEvent) {
-//             if (
-//                 datePickerRef.current &&
-//                 !datePickerRef.current.contains(event.target as Node)
-//             ) {
-//                 setIsOpen(false);
-//             }
-//         }
-//         document.addEventListener('mousedown', handleClickOutside);
-//         return () => {
-//             document.removeEventListener('mousedown', handleClickOutside);
-//         };
-//     }, [datePickerRef]);
+            setCalendarPosition(spaceBelow < calendarHeight ? 'top' : 'bottom');
+        }
+    }, [isOpen]);
 
-//     const handleDateChange = (date: Date) => {
-//         setSelectedDate(date);
-//         if (onDateChange) {
-//             onDateChange(date);
-//         }
-//         setIsOpen(false);
-//     };
+    useEffect(() => {
+        if (initialSelectedDate !== undefined) {
+            setSelectedDate(initialSelectedDate);
+            if (initialSelectedDate) {
+                setCurrentMonth(initialSelectedDate.getMonth());
+                setCurrentYear(initialSelectedDate.getFullYear());
+            }
+        }
+    }, [initialSelectedDate]);
 
-//     const daysInMonth = (month: number, year: number) => {
-//         return new Date(year, month + 1, 0).getDate();
-//     };
+    useEffect(() => {
+        if (!isOpen) return;
 
-//     const firstDayOfMonth = (month: number, year: number) => {
-//         return new Date(year, month, 1).getDay();
-//     };
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                datePickerRef.current &&
+                !datePickerRef.current.contains(event.target as Node)
+            ) {
+                setIsOpen(false);
+            }
+        };
 
-//     const renderCalendar = () => {
-//         const days = [];
-//         const totalDays = daysInMonth(currentMonth, currentYear);
-//         const firstDay = firstDayOfMonth(currentMonth, currentYear);
+        const handleEsc = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setIsOpen(false);
+            }
+        };
 
-//         for (let i = 0; i < firstDay; i++) {
-//             days.push(<div key={`empty-${i}`} className="w-8 h-8"></div>);
-//         }
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleEsc);
 
-//         for (let i = 1; i <= totalDays; i++) {
-//             const date = new Date(currentYear, currentMonth, i);
-//             const isSelected =
-//                 selectedDate &&
-//                 date.getDate() === selectedDate.getDate() &&
-//                 date.getMonth() === selectedDate.getMonth() &&
-//                 date.getFullYear() === selectedDate.getFullYear();
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleEsc);
+        };
+    }, [isOpen]);
 
-//             days.push(
-//                 <div
-//                     key={i}
-//                     className={cn(
-//                         `px-4 py-2 flex items-center justify-center cursor-pointer rounded-md text-sm font-medium hover:bg-secondary dark:hover:bg-secondary-dark`,
-//                         {
-//                             'bg-primary dark:bg-primary-dark text-white': isSelected,
-//                             [dayClasess]: isSelected,
-//                         },
-//                     )}
-//                     onClick={() => handleDateChange(date)}
-//                 >
-//                     {i}
-//                 </div>
-//             );
-//         }
+    const handleDateChange = (date: Date) => {
+        setSelectedDate(date);
+        onDateChange?.(date);
+        setIsOpen(false);
+    };
 
-//         return (
-//             <div className="grid grid-cols-7 gap-1 p-2">
-//                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-//                     <div key={day} className="w-8 h-8 flex items-center justify-center font-semibold">
-//                         {day}
-//                     </div>
-//                 ))}
-//                 {days}
-//             </div>
-//         );
-//     };
+    const daysInMonth = (month: number, year: number) => {
+        return new Date(year, month + 1, 0).getDate();
+    };
 
-//     return (
-//         <div className="relative" ref={datePickerRef}>
-//             {label && <label htmlFor={id || name} className={cn("block text-sm font-medium mb-1 dark:text-white", labelClassName)}>{label}</label>}
-//             <TextInput
-//                 type="text"
-//                 readOnly
-//                 ref={inputRef}
-//                 value={selectedDate ? selectedDate.toLocaleDateString() : ''}
-//                 onClick={() => setIsOpen(!isOpen)}
-//                 placeholder="Select a date"
-//             // className={cn(
-//             //     "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:placeholder:text-white dark:text-white",
-//             //     inputClasess,
-//             // )}
-//             />
-//             {isOpen && (
-//                 <div className={cn(
-//                     `absolute overflow-auto z-10 w-full bg-white outline-3 outline-primary dark:outline-primary-dark rounded-md shadow-lg`,
-//                     calendarPosition === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
-//                     outlineClasess,
-//                 )}>
-//                     <div className={cn(
-//                         "flex justify-between items-center mb-1 bg-primary dark:bg-primary-dark p-2 text-white",
-//                         headerClasess,
-//                     )}>
-//                         <button
-//                             onClick={() => {
-//                                 if (currentMonth === 0) {
-//                                     setCurrentMonth(11);
-//                                     setCurrentYear(currentYear - 1);
-//                                 } else {
-//                                     setCurrentMonth(currentMonth - 1);
-//                                 }
-//                             }}
-//                             className={cn(
-//                                 "px-2 py-1 rounded-md hover:bg-primary-700 dark:hover:bg-primary-dark-700 hover:cursor-pointer",
-//                                 iconClasess,
-//                             )}
-//                         >
-//                             &lt;
-//                         </button>
-//                         <div className="flex gap-2 items-center">
-//                             <div className="font-semibold">
-//                                 {new Date(currentYear, currentMonth).toLocaleString('default', {
-//                                     month: 'long',
-//                                     // year: 'numeric',
-//                                 })}
-//                             </div>
-//                             <div className="w-20">
-//                                 <TextInput
-//                                     type='number'
-//                                     value={currentYear}
-//                                     onChange={e => setCurrentYear(Number(e.target.value))}
-//                                 />
-//                             </div>
-//                         </div>
-//                         <button
-//                             onClick={() => {
-//                                 if (currentMonth === 11) {
-//                                     setCurrentMonth(0);
-//                                     setCurrentYear(currentYear + 1);
-//                                 } else {
-//                                     setCurrentMonth(currentMonth + 1);
-//                                 }
-//                             }}
-//                             className={cn(
-//                                 "px-2 py-1 rounded-md hover:bg-primary-700 dark:hover:bg-primary-dark-700 hover:cursor-pointer",
-//                                 iconClasess,
-//                             )}
-//                         >
-//                             &gt;
-//                         </button>
-//                     </div>
-//                     {renderCalendar()}
-//                 </div>
-//             )}
-//         </div>
-//     );
-// };
+    const firstDayOfMonth = (month: number, year: number) => {
+        return new Date(year, month, 1).getDay();
+    };
+
+    const handlePrevMonth = () => {
+        if (currentMonth === 0) {
+            setCurrentMonth(11);
+            setCurrentYear((prev) => prev - 1);
+        } else {
+            setCurrentMonth((prev) => prev - 1);
+        }
+    };
+
+    const handleNextMonth = () => {
+        if (currentMonth === 11) {
+            setCurrentMonth(0);
+            setCurrentYear((prev) => prev + 1);
+        } else {
+            setCurrentMonth((prev) => prev + 1);
+        }
+    };
+
+    const renderCalendar = () => {
+        const days: React.ReactNode[] = [];
+        const safeYear = Number.isFinite(currentYear) && currentYear > 0 ? currentYear : new Date().getFullYear();
+        const totalDays = daysInMonth(currentMonth, safeYear);
+        const firstDay = firstDayOfMonth(currentMonth, safeYear);
+        const today = new Date();
+
+        for (let i = 0; i < firstDay; i++) {
+            days.push(<div key={`empty-${i}`} className="h-9" />);
+        }
+
+        for (let i = 1; i <= totalDays; i++) {
+            const date = new Date(safeYear, currentMonth, i);
+            const isSelected =
+                selectedDate !== null &&
+                date.getDate() === selectedDate.getDate() &&
+                date.getMonth() === selectedDate.getMonth() &&
+                date.getFullYear() === selectedDate.getFullYear();
+
+            const isToday =
+                date.getDate() === today.getDate() &&
+                date.getMonth() === today.getMonth() &&
+                date.getFullYear() === today.getFullYear();
+
+            days.push(
+                <button
+                    type="button"
+                    key={i}
+                    onClick={() => handleDateChange(date)}
+                    className={cn(
+                        'h-9 w-full flex items-center justify-center rounded-md text-sm font-medium transition-colors cursor-pointer select-none',
+                        isSelected
+                            ? colorClasses.day
+                            : cn(
+                                'text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800',
+                                isToday && colorClasses.today
+                            )
+                    )}
+                >
+                    {i}
+                </button>
+            );
+        }
+
+        return (
+            <div className="p-3">
+                <div className="grid grid-cols-7 gap-1 mb-1">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                        <div
+                            key={day}
+                            className="h-8 flex items-center justify-center text-xs font-semibold text-gray-500 dark:text-neutral-400 select-none"
+                        >
+                            {day}
+                        </div>
+                    ))}
+                </div>
+                <div className="grid grid-cols-7 gap-1">{days}</div>
+            </div>
+        );
+    };
+
+    const displayMonthYear = Number.isFinite(currentYear) && currentYear > 0 ? currentYear : new Date().getFullYear();
+
+    return (
+        <div className="relative w-full" ref={datePickerRef}>
+            <TextInput
+                {...props}
+                id={id}
+                name={name}
+                label={label}
+                error={error}
+                type="text"
+                readOnly
+                disabled={disabled}
+                ref={inputRef}
+                value={selectedDate ? selectedDate.toLocaleDateString() : ''}
+                onClick={() => {
+                    if (!disabled) setIsOpen((prev) => !prev);
+                }}
+                placeholder={placeholder}
+            />
+
+            {isOpen && !disabled && (
+                <div
+                    className={cn(
+                        'absolute z-30 w-full min-w-[280px] max-w-xs overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl',
+                        calendarPosition === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+                    )}
+                >
+                    {/* Calendar Header */}
+                    <div
+                        className={cn(
+                            'flex items-center justify-between gap-2 px-3 py-2.5 text-white',
+                            colorClasses.header
+                        )}
+                    >
+                        <button
+                            type="button"
+                            aria-label="Previous month"
+                            onClick={handlePrevMonth}
+                            className={cn(
+                                'p-1.5 rounded-lg transition-colors cursor-pointer',
+                                colorClasses.icon
+                            )}
+                        >
+                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M15 19l-7-7 7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </button>
+
+                        <div className="flex items-center gap-1.5">
+                            <span className="text-sm font-semibold select-none">
+                                {new Date(displayMonthYear, currentMonth).toLocaleString('default', {
+                                    month: 'long',
+                                })}
+                            </span>
+                            <input
+                                type="number"
+                                aria-label="Year"
+                                value={currentYear || ''}
+                                onChange={(e) => {
+                                    const val = parseInt(e.target.value, 10);
+                                    setCurrentYear(Number.isNaN(val) ? 0 : val);
+                                }}
+                                className="w-16 px-1.5 py-0.5 text-sm font-semibold text-center rounded bg-black/15 text-white border border-white/25 focus:outline-none focus:border-white"
+                            />
+                        </div>
+
+                        <button
+                            type="button"
+                            aria-label="Next month"
+                            onClick={handleNextMonth}
+                            className={cn(
+                                'p-1.5 rounded-lg transition-colors cursor-pointer',
+                                colorClasses.icon
+                            )}
+                        >
+                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M9 5l7 7-7 7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    {renderCalendar()}
+                </div>
+            )}
+        </div>
+    );
+};
