@@ -33,46 +33,94 @@ export const CodeInput: React.FC<CodeInputProps> = ({
     ...props
 }) => {
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    const isMovingFocusRef = useRef(false);
     const inputSizeClasses = CodeInputSize[inputSize];
 
-    const handleInputChange = (index: number, newChar: string) => {
-        const sanitizedChar = newChar.slice(-1);
+    const moveFocusTo = (targetIndex: number) => {
+        if (targetIndex < 0 || targetIndex >= length) return;
+        isMovingFocusRef.current = true;
+        inputRefs.current[targetIndex]?.focus();
+        inputRefs.current[targetIndex]?.select();
+        requestAnimationFrame(() => {
+            isMovingFocusRef.current = false;
+        });
+    };
+
+    const handleInputChange = (index: number, rawValue: string) => {
+        const sanitized = rawValue.replace(/\s/g, "");
+        if (!sanitized) {
+            const chars = Array.from({ length }, (_, i) => value[i] ?? "");
+            chars[index] = "";
+            onCodeChange(chars.join(""));
+            return;
+        }
+
+        // Ambil karakter terakhir jika user menimpa kotak yang sudah terisi,
+        // atau sebar jika user mengetik cepat / autofill beberapa digit sekaligus
+        const existingChar = value[index] ?? "";
+        const incomingChars =
+            sanitized.length > 1 && existingChar && sanitized.startsWith(existingChar)
+                ? sanitized.slice(existingChar.length)
+                : sanitized.length > 1 && existingChar && sanitized.endsWith(existingChar)
+                    ? sanitized.slice(0, sanitized.length - existingChar.length)
+                    : sanitized;
+
         const chars = Array.from({ length }, (_, i) => value[i] ?? "");
-        chars[index] = sanitizedChar;
+        const charsToInsert = incomingChars.slice(0, length - index).split("");
 
-        const nextCode = chars.join("");
-        onCodeChange(nextCode);
+        charsToInsert.forEach((char, offset) => {
+            chars[index + offset] = char;
+        });
 
-        if (sanitizedChar && index < length - 1) {
-            inputRefs.current[index + 1]?.focus();
+        onCodeChange(chars.join(""));
+
+        const nextIndex = Math.min(index + charsToInsert.length, length - 1);
+        if (index + charsToInsert.length < length) {
+            moveFocusTo(nextIndex);
+        } else {
+            inputRefs.current[nextIndex]?.select();
         }
     };
 
     const handleFocus = (index: number) => {
+        if (isMovingFocusRef.current) return;
+
         const firstEmptyIndex = Array.from({ length }, (_, i) => i).find(
             (i) => !value[i]
         );
 
         if (firstEmptyIndex !== undefined && firstEmptyIndex < index) {
-            inputRefs.current[firstEmptyIndex]?.focus();
+            moveFocusTo(firstEmptyIndex);
+        } else {
+            inputRefs.current[index]?.select();
         }
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
         if (e.key === "Backspace") {
-            if (value[index]) {
-                const chars = Array.from({ length }, (_, i) => value[i] ?? "");
+            e.preventDefault();
+            const chars = Array.from({ length }, (_, i) => value[i] ?? "");
+            if (chars[index]) {
                 chars[index] = "";
                 onCodeChange(chars.join(""));
             } else if (index > 0) {
-                inputRefs.current[index - 1]?.focus();
+                chars[index - 1] = "";
+                onCodeChange(chars.join(""));
+                moveFocusTo(index - 1);
             }
         } else if (e.key === "ArrowLeft" && index > 0) {
             e.preventDefault();
-            inputRefs.current[index - 1]?.focus();
+            moveFocusTo(index - 1);
         } else if (e.key === "ArrowRight" && index < length - 1) {
             e.preventDefault();
-            inputRefs.current[index + 1]?.focus();
+            moveFocusTo(index + 1);
+        } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            // Jika karakter yang diketik sama persis dengan isi kotak saat ini,
+            // onChange tidak akan terpicu oleh browser — langsung lompat ke kotak berikutnya
+            if (value[index] === e.key && index < length - 1) {
+                e.preventDefault();
+                moveFocusTo(index + 1);
+            }
         }
     };
 
@@ -80,14 +128,14 @@ export const CodeInput: React.FC<CodeInputProps> = ({
         e.preventDefault();
         if (disabled) return;
 
-        const pastedData = e.clipboardData.getData("text").trim().slice(0, length);
+        const pastedData = e.clipboardData.getData("text").replace(/\s/g, "").slice(0, length);
         if (!pastedData) return;
 
         const chars = Array.from({ length }, (_, i) => pastedData[i] ?? value[i] ?? "");
         onCodeChange(chars.join(""));
 
         const nextFocusIndex = Math.min(pastedData.length, length - 1);
-        inputRefs.current[nextFocusIndex]?.focus();
+        moveFocusTo(nextFocusIndex);
     };
 
     return (
@@ -116,7 +164,6 @@ export const CodeInput: React.FC<CodeInputProps> = ({
                         aria-label={`${label ?? "Code"} digit ${index + 1}`}
                         disabled={disabled}
                         value={value[index] ?? ""}
-                        maxLength={1}
                         onChange={(e) => handleInputChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(e, index)}
                         onFocus={() => handleFocus(index)}

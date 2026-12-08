@@ -18,6 +18,7 @@ export * from "./components/FileUpload/FileUpload";
 // export * from "./components/Grid/Grid";
 // export * from "./components/Grid/GridItem";
 export * from "./components/Masonry/Masonry";
+export * from "./components/Toast/Toast";
 export * from "./components/Toast/ToastProvider";
 export * from "./components/Modal/Modal";
 export * from "./components/Offcanvas/Offcanvas";
