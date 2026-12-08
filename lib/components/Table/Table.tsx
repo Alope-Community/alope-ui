@@ -155,7 +155,7 @@ export function Table<T extends { id: string | number }>({
                                         tableSizeClass
                                     )}
                                 >
-                                    {customEmptyData ?? "Tidak ada data."}
+                                    {customEmptyData ?? "data not found!"}
                                 </td>
                             </tr>
                         )}

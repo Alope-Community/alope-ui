@@ -11,6 +11,20 @@ const SliderColor = {
         "[&::-webkit-slider-thumb]:outline-primary-30 dark:[&::-webkit-slider-thumb]:outline-primary-dark-30 " +
         "[&::-moz-range-thumb]:bg-primary dark:[&::-moz-range-thumb]:bg-primary-dark",
 
+    neutral:
+        "bg-gray-200 dark:bg-neutral-800 " +
+        "[&::-webkit-slider-thumb]:bg-gray-900 dark:[&::-webkit-slider-thumb]:bg-neutral-100 " +
+        "[&::-webkit-slider-thumb]:outline-5 hover:[&::-webkit-slider-thumb]:outline-10 " +
+        "[&::-webkit-slider-thumb]:outline-gray-900/20 dark:[&::-webkit-slider-thumb]:outline-neutral-100/20 " +
+        "[&::-moz-range-thumb]:bg-gray-900 dark:[&::-moz-range-thumb]:bg-neutral-100",
+
+    secondary:
+        "bg-secondary-30 dark:bg-secondary-dark-30 " +
+        "[&::-webkit-slider-thumb]:bg-secondary-700 dark:[&::-webkit-slider-thumb]:bg-secondary-dark-700 " +
+        "[&::-webkit-slider-thumb]:outline-5 hover:[&::-webkit-slider-thumb]:outline-10 " +
+        "[&::-webkit-slider-thumb]:outline-secondary-30 dark:[&::-webkit-slider-thumb]:outline-secondary-dark-30 " +
+        "[&::-moz-range-thumb]:bg-secondary-700 dark:[&::-moz-range-thumb]:bg-secondary-dark-700",
+
     error:
         "bg-error-30 dark:bg-error-dark-30 " +
         "[&::-webkit-slider-thumb]:bg-error dark:[&::-webkit-slider-thumb]:bg-error-dark " +
@@ -38,22 +52,16 @@ const SliderColor = {
         "[&::-webkit-slider-thumb]:outline-5 hover:[&::-webkit-slider-thumb]:outline-10 " +
         "[&::-webkit-slider-thumb]:outline-info-30 dark:[&::-webkit-slider-thumb]:outline-info-dark-30 " +
         "[&::-moz-range-thumb]:bg-info dark:[&::-moz-range-thumb]:bg-info-dark",
-
-    secondary:
-        "bg-gray-200 dark:bg-neutral-800 " +
-        "[&::-webkit-slider-thumb]:bg-secondary-700 dark:[&::-webkit-slider-thumb]:bg-secondary-dark-700 " +
-        "[&::-webkit-slider-thumb]:outline-5 hover:[&::-webkit-slider-thumb]:outline-10 " +
-        "[&::-webkit-slider-thumb]:outline-gray-200 dark:[&::-webkit-slider-thumb]:outline-neutral-800 " +
-        "[&::-moz-range-thumb]:bg-secondary-700 dark:[&::-moz-range-thumb]:bg-secondary-dark-700",
 } as const;
 
 const SliderMarkColor = {
     primary: "bg-primary/50 dark:bg-primary-dark/60",
+    neutral: "bg-gray-400 dark:bg-neutral-500",
+    secondary: "bg-secondary/60 dark:bg-secondary-dark/60",
     error: "bg-error/50 dark:bg-error-dark/60",
     warning: "bg-warning/50 dark:bg-warning-dark/60",
     success: "bg-success/50 dark:bg-success-dark/60",
     info: "bg-info/50 dark:bg-info-dark/60",
-    secondary: "bg-gray-400 dark:bg-neutral-600",
 } as const;
 
 const SliderSize = {
@@ -75,7 +83,7 @@ export type SliderProps = {
     showTooltip?: boolean;
     showMarks?: boolean;
     showInput?: boolean;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "size" | "type">;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "size" | "type" | "color">;
 
 export const Slider: React.FC<SliderProps> = ({
     id,
@@ -237,7 +245,10 @@ export const Slider: React.FC<SliderProps> = ({
                             "[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:border-0",
                             sliderSizeClassName,
                             disabled
-                                ? cn(SliderColor.secondary, "opacity-50 cursor-not-allowed")
+                                ? cn(
+                                    "bg-gray-200 dark:bg-neutral-800 [&::-webkit-slider-thumb]:bg-gray-400 dark:[&::-webkit-slider-thumb]:bg-neutral-600 [&::-moz-range-thumb]:bg-gray-400 dark:[&::-moz-range-thumb]:bg-neutral-600",
+                                    "opacity-50 cursor-not-allowed"
+                                )
                                 : cn(sliderColorClassName, "cursor-pointer")
                         )}
                     />
