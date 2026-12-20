@@ -23,6 +23,15 @@ export const ButtonVariantsMap = {
       'text-primary hover:bg-primary-30 dark:text-primary-dark dark:hover:bg-primary-dark/70 dark:hover:text-white',
     plain: 'text-primary dark:text-primary-dark',
   },
+  neutral: {
+    solid:
+      'bg-gray-900 text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200',
+    outline:
+      'border border-gray-300 bg-white text-gray-800 hover:bg-gray-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800',
+    ghost:
+      'text-gray-800 hover:bg-gray-100 dark:text-neutral-200 dark:hover:bg-neutral-800',
+    plain: 'text-gray-800 hover:text-gray-950 dark:text-neutral-200 dark:hover:text-white',
+  },
   secondary: {
     solid:
       'bg-secondary text-black hover:bg-secondary-dark/80 dark:bg-secondary-dark dark:text-white dark:hover:bg-secondary-dark/70',
@@ -68,7 +77,7 @@ export const ButtonVariantsMap = {
       'text-info hover:bg-info-30 dark:text-info-dark dark:hover:bg-info-dark/70 dark:hover:text-white',
     plain: 'text-info dark:text-info-dark',
   },
-};
+} as const;
 
 export type ButtonColor = keyof typeof ButtonVariantsMap;
 export type ButtonVariant = keyof (typeof ButtonVariantsMap)[ButtonColor];
