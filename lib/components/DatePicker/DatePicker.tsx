@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useLayoutEffect, type InputHTMLAttributes } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect, useCallback, type InputHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 import { TextInput } from '../TextInput/TextInput';
 import { cn } from 'clsx-for-tailwind';
 
@@ -142,22 +143,69 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     const [currentYear, setCurrentYear] = useState(
         anchorDate ? anchorDate.getFullYear() : new Date().getFullYear()
     );
-    const [calendarPosition, setCalendarPosition] = useState<'top' | 'bottom'>('bottom');
+
+    const [popupCoords, setPopupCoords] = useState<{
+        top: number;
+        left: number;
+        width: number;
+    } | null>(null);
 
     const datePickerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const popupRef = useRef<HTMLDivElement>(null);
 
     const colorClasses = DatePickerColors[color];
 
-    useLayoutEffect(() => {
-        if (isOpen && inputRef.current) {
-            const inputRect = inputRef.current.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - inputRect.bottom;
-            const calendarHeight = 320;
+    const updatePopupPosition = useCallback(() => {
+        if (!inputRef.current) return;
 
-            setCalendarPosition(spaceBelow < calendarHeight ? 'top' : 'bottom');
+        const inputRect = inputRef.current.getBoundingClientRect();
+        const popupHeight = popupRef.current?.offsetHeight || 320;
+        const popupWidth = Math.min(Math.max(inputRect.width, 280), 320);
+        const gap = 8;
+        const viewportPadding = 12;
+
+        const spaceBelow = window.innerHeight - inputRect.bottom;
+        const spaceAbove = inputRect.top;
+
+        let top: number;
+        if (spaceBelow >= popupHeight + gap || spaceBelow >= spaceAbove) {
+            top = Math.min(
+                inputRect.bottom + gap,
+                window.innerHeight - popupHeight - viewportPadding
+            );
+        } else {
+            top = Math.max(viewportPadding, inputRect.top - popupHeight - gap);
         }
-    }, [isOpen]);
+
+        const left = Math.min(
+            Math.max(viewportPadding, inputRect.left),
+            window.innerWidth - popupWidth - viewportPadding
+        );
+
+        setPopupCoords({
+            top,
+            left,
+            width: popupWidth,
+        });
+    }, []);
+
+    useLayoutEffect(() => {
+        if (!isOpen) {
+            setPopupCoords(null);
+            return;
+        }
+
+        updatePopupPosition();
+
+        window.addEventListener('resize', updatePopupPosition);
+        window.addEventListener('scroll', updatePopupPosition, true);
+
+        return () => {
+            window.removeEventListener('resize', updatePopupPosition);
+            window.removeEventListener('scroll', updatePopupPosition, true);
+        };
+    }, [isOpen, updatePopupPosition]);
 
     useEffect(() => {
         if (initialSelectedDate !== undefined) {
@@ -184,10 +232,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         if (!isOpen) return;
 
         const handleClickOutside = (event: MouseEvent) => {
-            if (
-                datePickerRef.current &&
-                !datePickerRef.current.contains(event.target as Node)
-            ) {
+            const target = event.target as Node;
+            const clickedInsideTrigger = datePickerRef.current?.contains(target);
+            const clickedInsidePopup = popupRef.current?.contains(target);
+
+            if (!clickedInsideTrigger && !clickedInsidePopup) {
                 setIsOpen(false);
                 setHoveredDate(null);
             }
@@ -195,6 +244,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
         const handleEsc = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
+                event.stopPropagation();
                 setIsOpen(false);
                 setHoveredDate(null);
             }
@@ -218,7 +268,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     const handleRangeDateSelect = (date: Date) => {
         const { start, end } = selectedRange;
 
-        // Mulai rentang baru jika belum ada start atau rentang sebelumnya sudah lengkap
         if (!start || (start && end)) {
             const nextRange: DateRange = { start: date, end: null };
             setSelectedRange(nextRange);
@@ -226,7 +275,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             return;
         }
 
-        // Lengkapi rentang (urutkan otomatis jika user klik tanggal sebelum start)
         const nextRange: DateRange =
             normalizeDate(date) < normalizeDate(start)
                 ? { start: date, end: start }
@@ -387,35 +435,23 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         );
     };
 
-    // const displayMonthYear = Number.isFinite(currentYear) && currentYear > 0 ? currentYear : new Date().getFullYear();
     const resolvedPlaceholder =
         placeholder ?? (mode === 'range' ? `${dateFormat} - ${dateFormat}` : dateFormat);
 
-    return (
-        <div className="relative w-full" ref={datePickerRef}>
-            <TextInput
-                {...props}
-                id={id}
-                name={name}
-                label={label}
-                error={error}
-                type="text"
-                readOnly
-                disabled={disabled}
-                ref={inputRef}
-                value={getFormattedInputValue()}
-                onClick={() => {
-                    if (!disabled) setIsOpen((prev) => !prev);
-                }}
-                placeholder={resolvedPlaceholder}
-            />
-
-            {isOpen && !disabled && (
+    const calendarDropdown =
+        isOpen && !disabled && typeof document !== 'undefined'
+            ? createPortal(
                 <div
-                    className={cn(
-                        'absolute z-30 w-full min-w-[280px] max-w-xs overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl',
-                        calendarPosition === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-                    )}
+                    ref={popupRef}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    style={{
+                        position: 'fixed',
+                        top: popupCoords ? `${popupCoords.top}px` : '-9999px',
+                        left: popupCoords ? `${popupCoords.left}px` : '-9999px',
+                        width: popupCoords ? `${popupCoords.width}px` : '300px',
+                        visibility: popupCoords ? 'visible' : 'hidden',
+                    }}
+                    className="z-[9999] overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl"
                 >
                     {/* Calendar Header */}
                     <div
@@ -470,8 +506,31 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     </div>
 
                     {renderCalendar()}
-                </div>
-            )}
+                </div>,
+                document.body
+            )
+            : null;
+
+    return (
+        <div className="relative w-full" ref={datePickerRef}>
+            <TextInput
+                {...props}
+                id={id}
+                name={name}
+                label={label}
+                error={error}
+                type="text"
+                readOnly
+                disabled={disabled}
+                ref={inputRef}
+                value={getFormattedInputValue()}
+                onClick={() => {
+                    if (!disabled) setIsOpen((prev) => !prev);
+                }}
+                placeholder={resolvedPlaceholder}
+            />
+
+            {calendarDropdown}
         </div>
     );
 };
